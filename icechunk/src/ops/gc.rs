@@ -1246,8 +1246,10 @@ mod tests {
         assert_eq!(flaky.calls.load(Ordering::SeqCst), 5);
         // the limit never leaves 1, so the store never sees two at once
         assert_eq!(flaky.peak_deletes(), 1);
-        // 10 + 20 + 40 + 40 ms of quiet periods, not the production seconds
-        assert!(elapsed < std::time::Duration::from_millis(200), "{elapsed:?}");
+        // 10 + 20 + 40 + 40 ms of quiet periods, not the production 1 s base. The bound
+        // sits below that base so a fallback to the production back-off still fails, and
+        // far enough above the 110 ms ramp to survive a loaded CI runner.
+        assert!(elapsed < std::time::Duration::from_secs(1), "{elapsed:?}");
         Ok(())
     }
 
